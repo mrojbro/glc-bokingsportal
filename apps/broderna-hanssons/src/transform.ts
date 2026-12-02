@@ -7,7 +7,7 @@ import {
 } from './constants'
 import { normalizeHeaderName } from './normalizeHeader'
 import { POSTNR_REGISTER_LOOKUP, applyPostnrRewrite, applyRegisterLookups, normalizePostnr } from './postnrRegister'
-import { applyKolliHalvpallRule, formatDecimal2, lookupGodsslag, resolveGodsAntal1, resolveGodsSort1, resolveKolliAntal } from './godsslagRegister'
+import { applyKolliHalvpallRule, formatKolliVikt, lookupGodsslag, resolveGodsAntal1, resolveGodsSort1, resolveKolliAntal } from './godsslagRegister'
 import type { InputRow, OutputRow } from './types'
 
 function emptyOutputRow(): OutputRow {
@@ -137,7 +137,7 @@ export function transformInputRow(
     godsslag.godsslag,
     godsslag.kolliAntal,
   )
-  row['Kolli vikt'] = formatDecimal2(input.Vikt)
+  row['Kolli vikt'] = formatKolliVikt(input.Vikt)
   applyGodsDerivedFields(row)
   return row
 }

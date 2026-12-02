@@ -53,6 +53,13 @@ export function formatDecimal2(value: string | number | undefined): string {
   return n.toFixed(2).replace('.', ',')
 }
 
+/** Booking rejects 0 kg — Kolli vikt is always at least 1 kg. */
+export function formatKolliVikt(value: string | number | undefined): string {
+  const n = parseVikt(value)
+  if (n === null || n < 1) return formatDecimal2(1)
+  return formatDecimal2(n)
+}
+
 function ceilViktPer400(vikt: string | number | undefined): string {
   const weight = parseVikt(vikt)
   if (weight === null || weight <= 0) return ''
