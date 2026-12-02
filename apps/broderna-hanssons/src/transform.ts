@@ -21,6 +21,15 @@ function cellToString(value: string | number | undefined): string {
   return String(value).trim()
 }
 
+/** Sedelnummer 0 is a dummy in some source files — keep Fraktsedel empty. */
+function fraktsedelFromSedelnummer(value: string | number | undefined): string {
+  const raw = cellToString(value)
+  if (!raw) return ''
+  const numeric = Number(raw.replace(',', '.'))
+  if (Number.isFinite(numeric) && numeric === 0) return ''
+  return raw
+}
+
 function formatPostnr(value: string | number | undefined): string {
   return normalizePostnr(cellToString(value))
 }
@@ -106,7 +115,7 @@ export function transformInputRow(
   const row = emptyOutputRow()
   applyFixedOutputValues(row)
   row.Datum = formatDatum(input.Datum)
-  row.Fraktsedel = cellToString(input.Sedelnummer)
+  row.Fraktsedel = fraktsedelFromSedelnummer(input.Sedelnummer)
   row.Märkning = cellToString(input.Märkning)
   row['Mott. Namn'] = cellToString(input['Angöring Namn - Sista'])
   row['Mott. Adress'] = cellToString(input['Angöring Adress - Sista'])
@@ -114,9 +123,11 @@ export function transformInputRow(
   row['Mott. Postort'] = cellToString(input['Angöring Postort - Sista'])
   applyPostnrRewrite(row)
   if (registerLookup) applyRegisterLookups(row, registerLookup)
+  const kollislag = cellToString(input.Kollislag)
   const godsslag = applyKolliHalvpallRule(
-    lookupGodsslag(cellToString(input.Kollislag)),
+    lookupGodsslag(kollislag),
     input.Vikt,
+    kollislag,
   )
   row.Godsslag = godsslag.godsslag
   row['Kolli antal'] = resolveKolliAntal(

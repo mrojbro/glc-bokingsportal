@@ -66,14 +66,22 @@ function isEmptyOrZero(value: string | number | undefined): boolean {
   return n === null || n === 0
 }
 
-/** Kolli with weight 1–150 kg is booked as 1 Halvpall. */
+function isKolliKol(kollislag: string): boolean {
+  return normalizeKollislag(kollislag) === 'kolli (kol)'
+}
+
+/** Kolli with weight 1–150 kg is booked as 1 Halvpall.
+ *  Kolli (KOL) with weight 0 (or blank) uses the same booking. */
 export function applyKolliHalvpallRule(
   godsslag: string,
   vikt: string | number | undefined,
+  kollislag = '',
 ): { godsslag: string; kolliAntal: string } {
   const isKolli = godsslag.trim().toLocaleLowerCase('sv') === 'kolli'
   const weight = parseVikt(vikt)
-  if (isKolli && weight !== null && weight >= 1 && weight <= 150) {
+  const inOneTo150 = weight !== null && weight >= 1 && weight <= 150
+  const zeroViktKolliKol = isKolliKol(kollislag) && isEmptyOrZero(vikt)
+  if (isKolli && (inOneTo150 || zeroViktKolliKol)) {
     return { godsslag: 'Halvpall', kolliAntal: '1' }
   }
   return { godsslag, kolliAntal: '' }
