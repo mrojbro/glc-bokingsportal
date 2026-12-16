@@ -12,6 +12,10 @@ export interface LeverantorRegisterEntry {
   separated?: boolean
   /** Vikt by lastbärartyp (EUR 250 / RLP 200 / HLV 150); TSK disabled. */
   typedVikt?: boolean
+  /** Lastbärartyp selected when the add-row dialog opens. */
+  defaultLastbarartyp?: Lastbarartyp
+  /** How many of defaultLastbarartyp fit on 1 PPL. Antal PPL rounds up. */
+  lastbararePerPpl?: number
 }
 
 export const LEVERANTOR_REGISTER: LeverantorRegisterEntry[] = [
@@ -29,6 +33,15 @@ export const LEVERANTOR_REGISTER: LeverantorRegisterEntry[] = [
     varuslag: 'ZFSH',
     separated: true,
     typedVikt: true,
+  },
+  {
+    leverantor: 'SmartRetur RC',
+    mottagarnamn: 'Smartretur AB',
+    mottagarnummer: '213650-2',
+    leveransplats: '213650-2',
+    separated: true,
+    defaultLastbarartyp: 'RLP',
+    lastbararePerPpl: 12,
   },
   {
     leverantor: 'Coop Enköping',
@@ -113,6 +126,28 @@ export function isLastbarartypDisabled(
   typ: Lastbarartyp,
 ): boolean {
   return typ === 'TSK' && usesTypedVikt(leverantor)
+}
+
+export function defaultLastbarartypFor(leverantor: string): Lastbarartyp {
+  return lookupLeverantor(leverantor)?.defaultLastbarartyp ?? 'EUR'
+}
+
+/** Antal PPL from lastbärare when this leverantör has a per-PPL rule for the type.
+ *  Undefined means no rule — leave Antal PPL as the user typed it. */
+export function antalPplFromLastbarare(
+  leverantor: string,
+  lastbarartyp: string,
+  antalLastbarare: string,
+): string | undefined {
+  const entry = lookupLeverantor(leverantor)
+  const perPpl = entry?.lastbararePerPpl
+  if (!perPpl || perPpl <= 0) return undefined
+  if (entry.defaultLastbarartyp && lastbarartyp !== entry.defaultLastbarartyp) {
+    return undefined
+  }
+  const antal = Number.parseFloat(antalLastbarare.trim().replace(',', '.'))
+  if (!Number.isFinite(antal) || antal <= 0) return ''
+  return String(Math.ceil(antal / perPpl))
 }
 
 function sortLeverantorOptions(

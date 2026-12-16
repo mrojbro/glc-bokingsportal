@@ -1,6 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import { LASTBARARTYP_OPTIONS } from '../constants'
-import { isLastbarartypDisabled } from '../leverantorRegister'
+import {
+  antalPplFromLastbarare,
+  defaultLastbarartypFor,
+  isLastbarartypDisabled,
+} from '../leverantorRegister'
 import {
   formatPresetLabel,
   getPresetsForLeverantor,
@@ -77,10 +81,15 @@ export function AddRowDialog({
       setDate(defaultDate)
       setAntalLastbarare('')
       setAntalPpl('')
-      setLastbarartyp(LASTBARARTYP_OPTIONS[0])
+      setLastbarartyp(defaultLastbarartypFor(leverantor))
       setSelectedPresetIndex(null)
     }
-  }, [open, defaultDate])
+  }, [open, defaultDate, leverantor])
+
+  const syncAntalPpl = (antal: string, typ: string) => {
+    const ppl = antalPplFromLastbarare(leverantor, typ, antal)
+    if (ppl !== undefined) setAntalPpl(ppl)
+  }
 
   if (!open || !leverantor) return null
 
@@ -169,8 +178,10 @@ export function AddRowDialog({
                 step={1}
                 value={antalLastbarare}
                 onChange={(e) => {
-                  setAntalLastbarare(e.target.value)
+                  const value = e.target.value
+                  setAntalLastbarare(value)
                   setSelectedPresetIndex(null)
+                  syncAntalPpl(value, lastbarartyp)
                 }}
                 className={inputClassName}
               />
@@ -209,6 +220,7 @@ export function AddRowDialog({
                       if (disabled) return
                       setLastbarartyp(typ)
                       setSelectedPresetIndex(null)
+                      syncAntalPpl(antalLastbarare, typ)
                     }}
                     className={[
                       'rounded-lg border px-3 py-2 text-sm font-semibold transition-colors',
