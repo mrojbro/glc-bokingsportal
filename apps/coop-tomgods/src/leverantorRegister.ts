@@ -8,6 +8,10 @@ export interface LeverantorRegisterEntry {
   leveransplats: string
   /** Overrides default ZDRY on both Varuslag columns when set. */
   varuslag?: string
+  /** Overrides default Palltransport when set. */
+  artikelbeskrivning?: string
+  /** Overrides default CDC ANGERED when set. */
+  uppamtningplats?: string
   /** Shown below a separator, apart from the main button grid. */
   separated?: boolean
   /** Vikt by lastbärartyp (EUR 250 / RLP 200 / HLV 150); TSK disabled. */
@@ -36,9 +40,11 @@ export const LEVERANTOR_REGISTER: LeverantorRegisterEntry[] = [
   },
   {
     leverantor: 'SmartRetur RC',
-    mottagarnamn: 'Smartretur AB',
+    mottagarnamn: 'GLC',
     mottagarnummer: '213650-2',
-    leveransplats: '213650-2',
+    leveransplats: 'CDC ANGERED',
+    artikelbeskrivning: 'Rullburar TSK',
+    uppamtningplats: 'Smartretur AB',
     separated: true,
     defaultLastbarartyp: 'RLP',
     lastbararePerPpl: 12,

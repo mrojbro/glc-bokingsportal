@@ -60,6 +60,8 @@ function applyLeverantorFields(row: OutputRow, leverantor: string): void {
   row.mottagarnamn = entry.mottagarnamn
   row.mottagarnummer = entry.mottagarnummer
   row.leveransplats = entry.leveransplats
+  if (entry.artikelbeskrivning) row.artikelbeskrivning = entry.artikelbeskrivning
+  if (entry.uppamtningplats) row.uppamtningplats = entry.uppamtningplats
   if (entry.varuslag) {
     row.varuslagForeHamtdatum = entry.varuslag
     row.varuslagEfterHamtdatum = entry.varuslag
