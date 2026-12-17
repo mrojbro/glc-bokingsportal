@@ -77,6 +77,21 @@ function isKolliKol(kollislag: string): boolean {
   return normalizeKollislag(kollislag) === 'kolli (kol)'
 }
 
+function isKrt(kollislag: string): boolean {
+  return normalizeKollislag(kollislag) === 'krt'
+}
+
+/** KRT with a piece count of exactly 350 is booked as 1 Kolli. */
+export function applyKrtExact350(
+  kollislag: string,
+  kolli: string | number | undefined,
+): { godsslag: string; kolliAntal: string } | null {
+  if (!isKrt(kollislag)) return null
+  const count = parseVikt(kolli)
+  if (count !== 350) return null
+  return { godsslag: 'Kolli', kolliAntal: '1' }
+}
+
 /** Kolli with weight 1–150 kg is booked as 1 Halvpall.
  *  Kolli (KOL) with weight 0 (or blank) uses the same booking. */
 export function applyKolliHalvpallRule(
@@ -92,6 +107,17 @@ export function applyKolliHalvpallRule(
     return { godsslag: 'Halvpall', kolliAntal: '1' }
   }
   return { godsslag, kolliAntal: '' }
+}
+
+/** Blank or unknown Kollislag is booked as Kolli, at least 1 piece. */
+export function applyBlankGodsslagMinimum(
+  godsslag: string,
+  kolli: string | number | undefined,
+): { godsslag: string; kolliAntal: string } {
+  if (godsslag.trim()) return { godsslag, kolliAntal: '' }
+  const count = parseVikt(kolli)
+  const antal = count !== null && count >= 1 ? count : 1
+  return { godsslag: 'Kolli', kolliAntal: String(antal) }
 }
 
 export function resolveKolliAntal(

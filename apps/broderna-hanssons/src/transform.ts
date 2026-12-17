@@ -7,7 +7,7 @@ import {
 } from './constants'
 import { normalizeHeaderName } from './normalizeHeader'
 import { POSTNR_REGISTER_LOOKUP, applyPostnrRewrite, applyRegisterLookups, normalizePostnr } from './postnrRegister'
-import { applyKolliHalvpallRule, formatKolliVikt, lookupGodsslag, resolveGodsAntal1, resolveGodsSort1, resolveKolliAntal } from './godsslagRegister'
+import { applyBlankGodsslagMinimum, applyKolliHalvpallRule, applyKrtExact350, formatKolliVikt, lookupGodsslag, resolveGodsAntal1, resolveGodsSort1, resolveKolliAntal } from './godsslagRegister'
 import type { InputRow, OutputRow } from './types'
 
 function emptyOutputRow(): OutputRow {
@@ -124,11 +124,13 @@ export function transformInputRow(
   applyPostnrRewrite(row)
   if (registerLookup) applyRegisterLookups(row, registerLookup)
   const kollislag = cellToString(input.Kollislag)
-  const godsslag = applyKolliHalvpallRule(
-    lookupGodsslag(kollislag),
-    input.Vikt,
-    kollislag,
-  )
+  const krt350 = applyKrtExact350(kollislag, input.Kolli)
+  const ruled =
+    krt350 ??
+    applyKolliHalvpallRule(lookupGodsslag(kollislag), input.Vikt, kollislag)
+  const godsslag = ruled.godsslag.trim()
+    ? ruled
+    : applyBlankGodsslagMinimum(ruled.godsslag, input.Kolli)
   row.Godsslag = godsslag.godsslag
   row['Kolli antal'] = resolveKolliAntal(
     input.Kolli,
