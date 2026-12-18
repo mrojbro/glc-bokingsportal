@@ -53,6 +53,13 @@ export function formatDecimal2(value: string | number | undefined): string {
   return n.toFixed(2).replace('.', ',')
 }
 
+/** Kolli antal is a piece count — the booking file rejects decimals. */
+export function formatInteger(value: string | number | undefined): string {
+  const n = parseVikt(value)
+  if (n === null) return ''
+  return String(Math.round(n))
+}
+
 /** Booking rejects 0 kg — Kolli vikt is always at least 1 kg. */
 export function formatKolliVikt(value: string | number | undefined): string {
   const n = parseVikt(value)
@@ -128,13 +135,13 @@ export function resolveKolliAntal(
   forcedAntal: string,
 ): string {
   const key = godsslag.trim().toLocaleLowerCase('sv')
-  if (key === 'halvpall') return formatDecimal2(1)
-  if (forcedAntal) return formatDecimal2(forcedAntal)
+  if (key === 'halvpall') return formatInteger(1)
+  if (forcedAntal) return formatInteger(forcedAntal)
   const source = key === 'pall' ? pallplats : kolli
   if (key === 'pall' && isEmptyOrZero(source)) {
-    return ceilViktPer400(vikt)
+    return formatInteger(ceilViktPer400(vikt))
   }
-  return formatDecimal2(source)
+  return formatInteger(source)
 }
 
 export function resolveGodsAntal1(godsslag: string, kolliAntal: string): string {
