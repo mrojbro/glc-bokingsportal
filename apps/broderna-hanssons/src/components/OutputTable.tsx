@@ -7,6 +7,7 @@ const ACTION_COL_WIDTH = 88
 
 interface OutputTableProps {
   rows: OutputRow[]
+  sourceIndexes?: number[]
   registerMatched?: boolean[]
   onCellChange: (rowIndex: number, column: OutputColumn, value: string) => void
   onGodsslagTempClick: (rowIndex: number) => void
@@ -19,6 +20,7 @@ const UNMATCHED_STICKY_CELL_CLASS = 'bg-[#2a1f22]'
 
 export function OutputTable({
   rows,
+  sourceIndexes,
   registerMatched,
   onCellChange,
   onGodsslagTempClick,
@@ -26,7 +28,7 @@ export function OutputTable({
 }: OutputTableProps) {
   const visibleColumns = getVisibleOutputColumns()
 
-  if (rows.length === 0) return null
+  if (rows.length === 0 && !sourceIndexes) return null
 
   const tableWidth =
     ROW_NUM_WIDTH +
@@ -67,8 +69,19 @@ export function OutputTable({
             </tr>
           </thead>
           <tbody>
+            {rows.length === 0 && (
+              <tr>
+                <td
+                  colSpan={visibleColumns.length + 2}
+                  className="px-3 py-4 text-sm text-[var(--color-text-muted)]"
+                >
+                  Inga rader matchar sökningen.
+                </td>
+              </tr>
+            )}
             {rows.map((row, rowIndex) => {
-              const matched = registerMatched?.[rowIndex] ?? true
+              const sourceIndex = sourceIndexes?.[rowIndex] ?? rowIndex
+              const matched = registerMatched?.[sourceIndex] ?? true
               const rowClass = matched
                 ? 'border-b border-[var(--color-border-subtle)] hover:bg-[var(--color-surface-elevated)]/50'
                 : `border-b border-[var(--color-border-subtle)] ${UNMATCHED_ROW_CLASS}`
@@ -80,8 +93,8 @@ export function OutputTable({
                 : `sticky right-0 border-l border-[var(--color-border-subtle)] ${UNMATCHED_STICKY_CELL_CLASS} px-2 py-1`
 
               return (
-                <tr key={rowIndex} className={rowClass}>
-                  <td className={stickyCellClass}>{rowIndex + 1}</td>
+                <tr key={sourceIndex} className={rowClass}>
+                  <td className={stickyCellClass}>{sourceIndex + 1}</td>
                   {visibleColumns.map((col) => (
                     <td
                       key={col}
@@ -90,7 +103,7 @@ export function OutputTable({
                       {col === 'Godsslag Temp' ? (
                         <button
                           type="button"
-                          onClick={() => onGodsslagTempClick(rowIndex)}
+                          onClick={() => onGodsslagTempClick(sourceIndex)}
                           className={
                             row[col].trim().toLocaleLowerCase('sv') === 'frysgods'
                               ? 'w-full min-w-0 border-0 bg-[#16324d] px-2 py-1.5 text-left font-semibold text-[#7ec8ff] outline-none hover:bg-[#1c3f61] focus:bg-[#1c3f61] focus:ring-1 focus:ring-[#7ec8ff]/50'
@@ -104,7 +117,7 @@ export function OutputTable({
                           type="text"
                           value={row[col]}
                           onChange={(e) =>
-                            onCellChange(rowIndex, col, e.target.value)
+                            onCellChange(sourceIndex, col, e.target.value)
                           }
                           className="w-full min-w-0 border-0 bg-transparent px-2 py-1.5 text-[var(--color-text)] outline-none focus:bg-[var(--color-accent-dim)] focus:ring-1 focus:ring-[var(--color-accent)]/50"
                         />
@@ -114,7 +127,7 @@ export function OutputTable({
                   <td className={actionCellClass}>
                     <button
                       type="button"
-                      onClick={() => onDeleteRow(rowIndex)}
+                      onClick={() => onDeleteRow(sourceIndex)}
                       className="rounded px-2 py-1 text-[var(--color-danger)] transition-colors hover:bg-[var(--color-danger)]/15"
                     >
                       Ta bort

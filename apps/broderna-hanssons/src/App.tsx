@@ -18,8 +18,22 @@ import {
   normalizePostnr,
 } from './postnrRegister'
 import { createBlankOutputRow, transformInputRows, applyGodsDerivedFields } from './transform'
-import type { OutputColumn } from './constants'
+import { OUTPUT_COLUMNS, type OutputColumn } from './constants'
 import type { OutputRow } from './types'
+
+function matchesText(value: string, query: string): boolean {
+  const needle = query.trim().toLocaleLowerCase('sv')
+  if (!needle) return true
+  return value.toLocaleLowerCase('sv').includes(needle)
+}
+
+function rowMatchesSearch(row: OutputRow, query: string): boolean {
+  const needle = query.trim().toLocaleLowerCase('sv')
+  if (!needle) return true
+  return OUTPUT_COLUMNS.some((col) =>
+    row[col].toLocaleLowerCase('sv').includes(needle),
+  )
+}
 
 function isFrysgodsTemp(value: string): boolean {
   return value.trim().toLocaleLowerCase('sv') === 'frysgods'
@@ -37,6 +51,9 @@ export default function App() {
   const [dialog, setDialog] = useState<
     { type: 'temp'; rowIndex: number } | { type: 'download' } | null
   >(null)
+  const [columnSearch, setColumnSearch] = useState('')
+  const [nameSearch, setNameSearch] = useState('')
+  const [nameFilter, setNameFilter] = useState('')
 
   const registerMatched = useMemo(
     () =>
@@ -49,6 +66,39 @@ export default function App() {
   )
 
   const unmatchedCount = registerMatched.filter((matched) => !matched).length
+
+  const nameOptions = useMemo(() => {
+    const names = new Set(
+      outputRows.map((row) => row['Mott. Namn'].trim()).filter(Boolean),
+    )
+    if (nameFilter) names.add(nameFilter)
+    return [...names].sort((a, b) => a.localeCompare(b, 'sv', { sensitivity: 'base' }))
+  }, [outputRows, nameFilter])
+
+  const visibleIndexes = useMemo(
+    () =>
+      outputRows.flatMap((row, index) => {
+        if (!rowMatchesSearch(row, columnSearch)) return []
+        if (!matchesText(row['Mott. Namn'], nameSearch)) return []
+        if (nameFilter && row['Mott. Namn'].trim() !== nameFilter) return []
+        return [index]
+      }),
+    [outputRows, columnSearch, nameSearch, nameFilter],
+  )
+
+  const visibleRows = useMemo(
+    () => visibleIndexes.map((index) => outputRows[index]),
+    [outputRows, visibleIndexes],
+  )
+
+  const searchActive =
+    columnSearch.trim() !== '' || nameSearch.trim() !== '' || nameFilter !== ''
+
+  const clearSearch = useCallback(() => {
+    setColumnSearch('')
+    setNameSearch('')
+    setNameFilter('')
+  }, [])
 
   const finishProcessing = useCallback((parsed: ParseInputResult) => {
     if (parsed.parseError) {
@@ -71,6 +121,7 @@ export default function App() {
     setInputRowCount(parsed.rows.length)
     const transformed = transformInputRows(parsed.rows)
     setOutputRows(transformed)
+    clearSearch()
 
     if (transformed.length === 0) {
       setStatus(
@@ -81,7 +132,7 @@ export default function App() {
         `Transformering klar: ${parsed.rows.length} indatarad(er) → ${transformed.length} utrad(er).`,
       )
     }
-  }, [])
+  }, [clearSearch])
 
   const handleFileSelect = useCallback(
     async (file: File) => {
@@ -154,8 +205,9 @@ export default function App() {
   }, [])
 
   const handleAddRow = useCallback(() => {
+    clearSearch()
     setOutputRows((prev) => [...prev, createBlankOutputRow()])
-  }, [])
+  }, [clearSearch])
 
   const handleGodsslagTempClick = useCallback((rowIndex: number) => {
     setDialog({ type: 'temp', rowIndex })
@@ -284,7 +336,11 @@ export default function App() {
           <section>
             <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-sm font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">
-                4. Förhandsgranskning ({outputRows.length} rader)
+                4. Förhandsgranskning (
+                {searchActive
+                  ? `${visibleRows.length} av ${outputRows.length}`
+                  : outputRows.length}{' '}
+                rader)
               </h2>
               <div className="flex flex-wrap gap-2">
                 <button
@@ -296,8 +352,48 @@ export default function App() {
                 </button>
               </div>
             </div>
+            {outputRows.length > 0 && (
+              <div className="mb-3 grid gap-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-card)] p-3 md:grid-cols-3">
+                <label className="block text-xs text-[var(--color-text-muted)]">
+                  Sök i alla kolumner
+                  <input
+                    type="search"
+                    value={columnSearch}
+                    onChange={(e) => setColumnSearch(e.target.value)}
+                    placeholder="Sök…"
+                    className="mt-1 w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2 text-sm text-[var(--color-text)] outline-none focus:border-[var(--color-accent)]"
+                  />
+                </label>
+                <label className="block text-xs text-[var(--color-text-muted)]">
+                  Sök Mott. Namn
+                  <input
+                    type="search"
+                    value={nameSearch}
+                    onChange={(e) => setNameSearch(e.target.value)}
+                    placeholder="Sök namn…"
+                    className="mt-1 w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2 text-sm text-[var(--color-text)] outline-none focus:border-[var(--color-accent)]"
+                  />
+                </label>
+                <label className="block text-xs text-[var(--color-text-muted)]">
+                  Filter Mott. Namn
+                  <select
+                    value={nameFilter}
+                    onChange={(e) => setNameFilter(e.target.value)}
+                    className="mt-1 w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2 text-sm text-[var(--color-text)] outline-none focus:border-[var(--color-accent)]"
+                  >
+                    <option value="">Alla namn</option>
+                    {nameOptions.map((name) => (
+                      <option key={name} value={name}>
+                        {name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+            )}
             <OutputTable
-              rows={outputRows}
+              rows={visibleRows}
+              sourceIndexes={visibleIndexes}
               registerMatched={registerMatched}
               onCellChange={handleCellChange}
               onGodsslagTempClick={handleGodsslagTempClick}
