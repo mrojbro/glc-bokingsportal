@@ -33,6 +33,7 @@ const BOOKING_TOOLS_UNSORTED: BookingTool[] = [
     blank: true,
   },
   { id: 'coop-tomgods', label: 'Coop Tomgods', segment: 'coop-tomgods', status: 'ready' },
+  { id: 'bergfalk', label: 'Bergfalk', segment: 'bergfalk', status: 'ready' },
   {
     id: 'coop-distribution',
     label: 'Coop Distribution',
@@ -95,6 +96,7 @@ const DEV_TOOL_ORIGINS: Record<string, string> = {
   'broderna-hanssons': 'http://localhost:5182/broderna-hanssons/',
   'coop-tider': 'http://localhost:5183/coop-tider/',
   json: 'http://localhost:5184/json/',
+  bergfalk: 'http://localhost:5185/bergfalk/',
 }
 
 export function bookingToolHref(segment: string): string {
