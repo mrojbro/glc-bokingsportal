@@ -19,6 +19,7 @@ const workspaces = [
   '@glc-bokingsportal/coop-tider',
   '@glc-bokingsportal/json',
   '@glc-bokingsportal/bergfalk',
+  '@glc-bokingsportal/nattlossning',
 ]
 
 console.log('Starting GLC Bokingsportal (portal + ready tools)…\n')
@@ -35,6 +36,7 @@ console.log('Bröderna Hanssons:   http://localhost:5182/broderna-hanssons/')
 console.log('Coop Tider:          http://localhost:5183/coop-tider/')
 console.log('JSON:                http://localhost:5184/json/')
 console.log('Bergfalk:            http://localhost:5185/bergfalk/')
+console.log('Nattlossning:        http://localhost:5186/nattlossning/')
 console.log('(Hub card links use these ports in dev:vite mode.)\n')
 
 const hubDevEnv = { VITE_HUB_DEV: '1' }

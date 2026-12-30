@@ -22,6 +22,7 @@ const apps = [
   { name: 'coop-tider', segment: 'coop-tider' },
   { name: 'json', segment: 'json' },
   { name: 'bergfalk', segment: 'bergfalk' },
+  { name: 'nattlossning', segment: 'nattlossning' },
 ]
 
 fs.rmSync(distRoot, { recursive: true, force: true })
