@@ -49,6 +49,12 @@ const EXTRA_SENDERS: SenderPreset[] = [
   { avsandare: 'STL Kylt', terminal: 'Partille', temp: 'Kylt' },
 ]
 
+const EXTRA_SENDERS_ROW_3: SenderPreset[] = [
+  { avsandare: 'Klädesholmen', terminal: 'Fiskhamnen', temp: 'Kylt' },
+  { avsandare: 'JO Food', terminal: 'Fiskhamnen', temp: 'Kylt' },
+  { avsandare: 'Prinsens', terminal: 'Fiskhamnen', temp: 'Kylt' },
+]
+
 let nextRowId = 0
 
 function createRow(
@@ -165,17 +171,31 @@ export default function App() {
 
       <main className="flex justify-center px-4 py-6 sm:px-6">
         <div className="flex max-w-full flex-col items-center gap-4">
-          <div className="flex max-w-3xl flex-wrap justify-center gap-2">
-            {EXTRA_SENDERS.map((sender) => (
-              <button
-                key={sender.avsandare}
-                type="button"
-                onClick={() => addSender(sender)}
-                className="rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-card)] px-2.5 py-1 text-xs font-medium text-[var(--color-text)] transition-colors hover:border-[var(--color-accent)] hover:bg-[var(--color-accent-dim)]"
-              >
-                {sender.avsandare}
-              </button>
-            ))}
+          <div className="flex max-w-full flex-col items-center gap-2">
+            <div className="flex max-w-3xl flex-wrap justify-center gap-2">
+              {EXTRA_SENDERS.map((sender) => (
+                <button
+                  key={sender.avsandare}
+                  type="button"
+                  onClick={() => addSender(sender)}
+                  className="rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-card)] px-2.5 py-1 text-xs font-medium text-[var(--color-text)] transition-colors hover:border-[var(--color-accent)] hover:bg-[var(--color-accent-dim)]"
+                >
+                  {sender.avsandare}
+                </button>
+              ))}
+            </div>
+            <div className="flex flex-wrap justify-center gap-2">
+              {EXTRA_SENDERS_ROW_3.map((sender) => (
+                <button
+                  key={sender.avsandare}
+                  type="button"
+                  onClick={() => addSender(sender)}
+                  className="rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-card)] px-2.5 py-1 text-xs font-medium text-[var(--color-text)] transition-colors hover:border-[var(--color-accent)] hover:bg-[var(--color-accent-dim)]"
+                >
+                  {sender.avsandare}
+                </button>
+              ))}
+            </div>
           </div>
         <div className="flex max-w-full flex-col items-stretch gap-4">
         <div className="overflow-x-auto rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-card)]">
@@ -195,7 +215,11 @@ export default function App() {
                 {COLUMNS.map((column) => (
                   <th
                     key={column}
-                    className="px-3 py-2 font-medium text-[var(--color-text-muted)]"
+                    className={`px-3 py-2 font-medium ${
+                      column === 'Vikt' || column === 'Pall'
+                        ? 'bg-[var(--color-accent)]/20 text-[var(--color-text)]'
+                        : 'text-[var(--color-text-muted)]'
+                    }`}
                   >
                     {column}
                   </th>
@@ -220,24 +244,24 @@ export default function App() {
                   >
                     {row.temp}
                   </td>
-                  <td className="p-0">
+                  <td className="bg-[var(--color-accent)]/15 p-0">
                     <input
                       type="text"
                       inputMode="decimal"
                       aria-label={`Vikt rad ${index + 1}`}
                       value={row.vikt}
                       onChange={(e) => updateCell(index, 'vikt', e.target.value)}
-                      className="w-full border-0 bg-transparent px-3 py-2 text-[var(--color-text)] outline-none focus:bg-[var(--color-accent-dim)]"
+                      className="w-full border-0 bg-transparent px-3 py-2 text-[var(--color-text)] outline-none focus:bg-[var(--color-accent)]/25"
                     />
                   </td>
-                  <td className="p-0">
+                  <td className="bg-[var(--color-accent)]/15 p-0">
                     <input
                       type="text"
                       inputMode="decimal"
                       aria-label={`Pall rad ${index + 1}`}
                       value={row.pall}
                       onChange={(e) => updateCell(index, 'pall', e.target.value)}
-                      className="w-full border-0 bg-transparent px-3 py-2 text-[var(--color-text)] outline-none focus:bg-[var(--color-accent-dim)]"
+                      className="w-full border-0 bg-transparent px-3 py-2 text-[var(--color-text)] outline-none focus:bg-[var(--color-accent)]/25"
                     />
                   </td>
                   <td className="px-2 py-1">
